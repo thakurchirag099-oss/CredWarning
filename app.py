@@ -267,7 +267,7 @@ def peer_table(r):
 
 
 def numbers_table(g):
-    d = g.sort_values("year").set_index("year")[T.KEYS].T
+    d = g.sort_values("year").set_index("year").reindex(columns=T.KEYS).T
     d.index = [T.LABEL[k] for k in d.index]
     d.columns = [f"FY{int(c)}" for c in d.columns]
     st.dataframe(d.style.format("{:,.1f}", na_rep="—"), width="stretch", height=ui.table_height(len(d)))
@@ -696,7 +696,7 @@ def page_portfolio():
                                      textposition=[pos[i % len(pos)] for i in range(len(s))], textfont=dict(size=10), customdata=s[["Company", "EWS"]],
                                      marker=dict(size=12, color=COLOR[stt], symbol=SHAPE[stt], line=dict(width=1.5, color="white")),
                                      hovertemplate="%{customdata[0]}<br>score %{customdata[1]:.1f}<br>distress %{x:.0f} · quality %{y:.0f}<extra></extra>"))
-        fig.update_xaxes(title="Distress pillar (7 models)", range=[-4, 106])
+        fig.update_xaxes(title="Distress pillar (5 models)", range=[-4, 106])
         fig.update_yaxes(title="Earnings-quality pillar (4 tests)", range=[-4, 106])
         fig.update_layout(height=500, margin=dict(l=0, r=0, t=10, b=0), legend=dict(orientation="h", y=-0.14))
         st.plotly_chart(fig, width="stretch", key=f"scatter_{which}")
@@ -933,7 +933,7 @@ def case_detail(CR):
 
         def paint(df):
             return pd.DataFrame([[_verdict_cell(cell.get(ver.loc[i, c], ver.loc[i, c])) for c in df.columns] for i in df.index], index=df.index, columns=df.columns)
-        st.dataframe(num.style.format("{:,.2f}", na_rep="—").apply(paint, axis=None), width="stretch", height=ui.table_height(len(num)))
+        st.dataframe(num.style.format(lambda v: "—" if pd.isna(v) else f"{v:,.2f}").apply(paint, axis=None), width="stretch", height=ui.table_height(len(num)))
         st.caption("Green = clear or safe, amber = watch or grey, red = flag or distress, blank = not computed (a required input was not in the filings). Ohlson and Fulmer appear for US-dollar reporters only.")
     with t3:
         fin = c["fin"]
